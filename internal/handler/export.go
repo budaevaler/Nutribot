@@ -9,6 +9,7 @@ import (
 	tb "gopkg.in/telebot.v3"
 	"gorm.io/gorm"
 
+	"nutribot/internal/model"
 	"nutribot/internal/util"
 )
 
@@ -19,14 +20,34 @@ func registerExport(b *tb.Bot, db *gorm.DB) {
 			return c.Send("Нет доступа ❌")
 		}
 
-		_ = os.MkdirAll("data/export", 0755)
-		path := fmt.Sprintf("data/export/export_%d.csv", time.Now().Unix())
+		var clients []model.Client
+		db.Find(&clients)
 
-		if err := util.ExportAllToCSV(db, path); err != nil {
-			return c.Send("Ошибка экспорта: " + err.Error())
+		menu := &tb.ReplyMarkup{}
+
+		var rows []tb.Row
+
+		for _, cl := range clients {
+			btnInfo := menu.Data(cl.Name, strconv.FormatUint(uint64(cl.ID), 10))
+
+			r := menu.Row(btnInfo)
+			rows = append(rows, r)
+
+			b.Handle(&btnInfo, func(c tb.Context) error {
+				_ = os.MkdirAll("data/export", 0755)
+				path := fmt.Sprintf("data/export/export_%d.csv", time.Now().Unix())
+
+				if err := util.ExportAllToCSV(db, cl.ID, path); err != nil {
+					return c.Send("Ошибка экспорта: " + err.Error())
+				}
+
+				file := &tb.Document{File: tb.FromDisk(path), Caption: "Экспорт данных 📊"}
+				return c.Send(file)
+			})
 		}
 
-		file := &tb.Document{File: tb.FromDisk(path), Caption: "Экспорт данных 📊"}
-		return c.Send(file)
+		menu.Inline(rows...)
+
+		return c.Send("Выбери клиента", menu)
 	})
 }

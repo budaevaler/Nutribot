@@ -21,6 +21,7 @@ func registerStart(b *tb.Bot, db *gorm.DB) {
 			TelegramID: c.Sender().ID,
 			Name:       c.Sender().FirstName,
 		})
+
 		return c.Send("Привет! 👋 Я помогу тебе пройти опрос и вести дневник питания.\nОтправь /survey, чтобы начать опрос.")
 	})
 }

@@ -10,7 +10,7 @@ import (
 	"nutribot/internal/model"
 )
 
-func ExportAllToCSV(db *gorm.DB, path string) error {
+func ExportAllToCSV(db *gorm.DB, clientId uint, path string) error {
 	file, err := os.Create(path)
 	if err != nil {
 		return err
@@ -23,7 +23,7 @@ func ExportAllToCSV(db *gorm.DB, path string) error {
 	w.Write([]string{"Type", "ClientID", "Question/Type", "Answer/Content", "CreatedAt"})
 
 	var answers []model.SurveyAnswer
-	db.Find(&answers)
+	db.Where(&model.SurveyAnswer{ClientID: clientId}).Find(&answers)
 	for _, a := range answers {
 		_ = w.Write([]string{
 			"survey",
@@ -35,7 +35,7 @@ func ExportAllToCSV(db *gorm.DB, path string) error {
 	}
 
 	var diary []model.DiaryEntry
-	db.Find(&diary)
+	db.Where(&model.DiaryEntry{ClientID: clientId}).Find(&diary)
 	for _, d := range diary {
 		_ = w.Write([]string{
 			"diary",
