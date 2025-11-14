@@ -1,9 +1,7 @@
 package db
 
 import (
-	"log"
-
-	"gorm.io/driver/sqlite"
+	sqlite "github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 
 	"nutribot/internal/model"
@@ -12,12 +10,11 @@ import (
 func InitDB(path string) *gorm.DB {
 	db, err := gorm.Open(sqlite.Open(path), &gorm.Config{})
 	if err != nil {
-		log.Fatal("Ошибка подключения к БД:", err)
+		panic("Ошибка подключения к БД: " + err.Error())
 	}
 
-	err = db.AutoMigrate(&model.Client{}, &model.SurveyAnswer{}, &model.DiaryEntry{})
-	if err != nil {
-		log.Fatal("Ошибка миграции БД:", err)
+	if err := db.AutoMigrate(&model.Client{}, &model.SurveyAnswer{}, &model.DiaryEntry{}); err != nil {
+		panic("Ошибка миграции БД: " + err.Error())
 	}
 
 	return db
